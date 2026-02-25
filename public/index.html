@@ -1,0 +1,105 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Maji-Metric Dashboard</title>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxLQF2Z8zqfNQfNby5fJl+Q+vYQvM4H6NfVk0rj9M="
+      crossorigin=""
+    />
+    <style>
+      body { margin: 0; font-family: Inter, Arial, sans-serif; }
+      header { padding: 12px 16px; background: #0a4b7a; color: #fff; }
+      header h1 { font-size: 18px; margin: 0; }
+      #content { display: flex; height: calc(100vh - 56px); }
+      #map { flex: 2; }
+      #panel { flex: 1; border-left: 1px solid #e5e7eb; padding: 12px; overflow: auto; }
+      .project { padding: 8px; border-bottom: 1px solid #f3f4f6; }
+      .status { font-weight: 600; }
+      .status-green { color: #10b981; }
+      .status-yellow { color: #f59e0b; }
+      .status-red { color: #ef4444; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Maji-Metric Dashboard</h1>
+    </header>
+    <div id="content">
+      <div id="map"></div>
+      <div id="panel">
+        <div id="summary"></div>
+        <div id="list"></div>
+      </div>
+    </div>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script>
+      const map = L.map('map').setView([1.2921, 36.8219], 6);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
+      }).addTo(map);
+
+      function statusClass(s) {
+        if (s === 'COMPLETED') return 'status-green';
+        if (s === 'ONGOING') return 'status-yellow';
+        if (s === 'STALLED') return 'status-red';
+        return '';
+      }
+
+      async function loadPublicMap() {
+        const res = await fetch('/api/public/map');
+        const json = await res.json();
+        if (!json.success) return;
+        for (var i = 0; i < json.features.length; i++) {
+          var f = json.features[i];
+          var lng = parseFloat(f.geometry.coordinates[0]);
+          var lat = parseFloat(f.geometry.coordinates[1]);
+          var props = f.properties;
+          var marker = L.marker([lat, lng]).addTo(map);
+          marker.bindPopup('<strong>' + (props.name || '-') + '</strong><br/>Status: <span class="status ' + statusClass(props.status) + '">' + (props.status || '-') + '</span>');
+        }
+        var list = document.getElementById('list');
+        var html = '';
+        for (var j = 0; j < json.features.length; j++) {
+          var p = json.features[j].properties;
+          html += '<div class="project">'
+               + '<div><strong>' + (p.name || '-') + '</strong></div>'
+               + '<div>Code: ' + (p.code || '-') + '</div>'
+               + '<div class="status ' + statusClass(p.status) + '">Status: ' + (p.status || '-') + '</div>'
+               + '<div>Completion: ' + (p.completion || '-') + '%</div>'
+               + '</div>';
+        }
+        list.innerHTML = html;
+      }
+
+      async function loadSummary() {
+        try {
+          var res = await fetch('/api/dashboard/summary', { headers: { Authorization: 'Bearer INVALID' } });
+          var json = await res.json();
+          if (!json.success) return;
+          var s = json.data;
+          document.getElementById('summary').innerHTML =
+            '<div style="padding:8px;border-bottom:1px solid #f3f4f6">'
+            + '<div>Total Budget: KES ' + Number(s.total_budget || 0).toLocaleString() + '</div>'
+            + '<div>Total Paid: KES ' + Number(s.total_paid || 0).toLocaleString() + '</div>'
+            + '<div>Avg Completion: ' + ((s.avg_completion || 0).toFixed ? s.avg_completion.toFixed(1) : s.avg_completion) + '%</div>'
+            + '</div>';
+        } catch (e) {
+          document.getElementById('summary').innerHTML = '';
+        }
+      }
+
+      loadPublicMap();
+      loadSummary();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,75 @@
+name: maji_metric
+description: NWHSA Integrated Project Monitoring & Evaluation System
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  
+  # UI & Design
+  cupertino_icons: ^1.0.6
+  google_fonts: ^6.1.0
+  flutter_svg: ^2.0.7
+  animations: ^2.0.7
+  
+  # Maps & Location
+  mapbox_maps_flutter: ^1.3.0
+  geolocator: ^10.1.0
+  geocoding: ^2.1.1
+  
+  # Camera & Images
+  image_picker: ^1.0.4
+  camera: ^0.10.5
+  photo_view: ^0.14.0
+  image_cropper: ^5.0.1
+  
+  # Offline & Storage
+  sqflite: ^2.3.0
+  path_provider: ^2.1.1
+  shared_preferences: ^2.2.2
+  flutter_secure_storage: ^9.0.0
+  
+  # Networking
+  http: ^1.1.0
+  connectivity_plus: ^5.0.1
+  dio: ^5.3.3
+  
+  # State Management
+  provider: ^6.0.5
+  flutter_bloc: ^8.1.3
+  
+  # Utilities
+  intl: ^0.18.1
+  url_launcher: ^6.1.14
+  permission_handler: ^11.0.1
+  shimmer: ^3.0.0
+  cached_network_image: ^3.3.0
+  flutter_native_splash: ^2.3.8
+  flutter_local_notifications: ^16.1.0
+  
+  # QR/Barcode (for asset tagging)
+  mobile_scanner: ^4.0.0
+  
+  # Charts
+  fl_chart: ^0.66.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.1
+
+flutter:
+  uses-material-design: true
+  
+  assets:
+    - assets/images/
+    - assets/icons/
+    - assets/map_styles/
+  
+  fonts:
+    - family: MajiIcons
+      fonts:
+        - asset: assets/fonts/MajiIcons.ttf
